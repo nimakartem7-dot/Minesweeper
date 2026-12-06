@@ -1,0 +1,203 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Minesweeper</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+
+        .board {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .board-row {
+            display: flex;
+            gap: 3px;
+        }
+
+        .cell {
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: #aaa;
+            font-weight: bold;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .cell:hover:not(:disabled) {
+            background: #ccc;
+        }
+
+        .cell.revealed {
+            background: #eee;
+            cursor: default;
+        }
+
+        .cell.flagged {
+            background: #f5d47a;
+        }
+
+        .settings {
+            margin-bottom: 20px;
+        }
+
+        .settings input {
+            width: 60px;
+            padding: 5px;
+            margin-right: 10px;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .restart-button {
+            margin-bottom: 15px;
+            padding: 10px 20px;
+            border: none;
+            background: #4caf50;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .flag-button {
+            padding: 10px 20px;
+            margin-bottom: 15px;
+            border: none;
+            background: #777;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .flag-button.active {
+            background: #e0a52b;
+        }
+
+        .game-info {
+            margin-top: 15px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .victory {
+            color: green;
+        }
+
+        .defeat {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Minesweeper</h1>
+
+    <form method="POST" class="settings">
+        {% csrf_token %}
+
+        <label>
+            Rows:
+            <input type="number" name="rows"
+                   min="5" max="20" value="{{ rows }}">
+        </label>
+
+        <label>
+            Columns:
+            <input type="number" name="cols"
+                   min="5" max="20" value="{{ cols }}">
+        </label>
+
+        <label>
+            Mines:
+            <input type="number" name="mine_count"
+                   min="1" max="399" value="{{ mine_count }}">
+        </label>
+
+        <button type="submit" name="action" value="new_game">
+            Create Game
+        </button>
+    </form>
+
+    {% if game_over %}
+        <h2 class="defeat">Game Over! You hit a mine.</h2>
+    {% endif %}
+
+    {% if game_won %}
+        <h2 class="victory">Congratulations! You found all the mines!</h2>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <button class="restart-button"
+                type="submit"
+                name="action"
+                value="restart">
+            Restart Game
+        </button>
+
+        <button
+            class="flag-button {% if flag_mode %}active{% endif %}"
+            type="submit"
+            name="action"
+            value="toggle_flag_mode"
+            {% if game_over or game_won %}disabled{% endif %}
+        >
+            {% if flag_mode %}
+                Disable Flag Mode
+            {% else %}
+                Enable Flag Mode
+            {% endif %}
+        </button>
+    </form>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="board">
+            {% for row in board %}
+                <div class="board-row">
+                    {% for cell in row %}
+                        <button
+                            class="cell
+                            {% if cell.revealed %}revealed{% endif %}
+                            {% if cell.flagged %}flagged{% endif %}"
+                            type="submit"
+                            name="cell"
+                            value="{{ cell.row }},{{ cell.col }}"
+                            {% if cell.revealed or game_over or game_won %}disabled{% endif %}
+                        >
+                            {% if cell.flagged %}
+                                🚩
+                            {% elif cell.revealed %}
+                                {% if cell.value != 0 %}
+                                    {{ cell.value }}
+                                {% endif %}
+                            {% else %}
+                                ?
+                            {% endif %}
+                        </button>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+        </div>
+    </form>
+
+    <div class="game-info">
+        <p>🚩 Flags placed: {{ flag_count }}</p>
+        <p>💣 Total mines: {{ mine_count }}</p>
+        <p>Remaining flags: {{ mine_count|add:"-"|add:flag_count }}</p>
+    </div>
+
+</body>
+</html>
