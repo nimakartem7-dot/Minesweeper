@@ -1,0 +1,567 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Challenges</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-bar h1 {
+            margin: 0;
+        }
+
+        .profile-button {
+            padding: 10px 20px;
+            background: #4caf50;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 5px;
+        }
+
+        .game-container {
+            max-width: 900px;
+            margin: 25px auto;
+            padding: 25px;
+            background: white;
+            border-radius: 10px;
+        }
+
+        .game-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .game-tab {
+            padding: 12px 20px;
+            text-decoration: none;
+            color: #777;
+            font-weight: bold;
+            border-bottom: 3px solid transparent;
+        }
+
+        .game-tab:hover {
+            color: #333;
+        }
+
+        .game-tab.active {
+            color: #4caf50;
+            border-bottom-color: #4caf50;
+        }
+
+        .challenge-title {
+            margin-top: 0;
+        }
+
+        .difficulty-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .difficulty-card {
+            padding: 25px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .difficulty-card h3 {
+            margin-top: 0;
+        }
+
+        .difficulty-card p {
+            color: #777;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .difficulty-card button {
+            width: 100%;
+            padding: 11px;
+            border: none;
+            border-radius: 5px;
+            background: #4caf50;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .difficulty-card button:hover {
+            background: #388e3c;
+        }
+
+        .challenge-easy {
+            border-top: 4px solid #4caf50;
+        }
+
+        .challenge-medium {
+            border-top: 4px solid #e0a52b;
+        }
+
+        .challenge-hard {
+            border-top: 4px solid #e74c3c;
+        }
+
+        .timer {
+            text-align: center;
+            font-size: 32px;
+            font-weight: bold;
+            margin: 20px 0;
+            color: #4caf50;
+        }
+
+        .timer.warning {
+            color: #e74c3c;
+        }
+
+        .challenge-info {
+            text-align: center;
+            color: #777;
+            margin-bottom: 20px;
+        }
+
+        .game-controls {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .game-controls button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            background: #777;
+        }
+
+        .game-controls button.active {
+            background: #e0a52b;
+        }
+
+        .game-controls button.quit-button {
+            background: #e74c3c;
+        }
+
+        .game-controls button.quit-button:hover {
+            background: #c0392b;
+        }
+
+        .game-message {
+            padding: 12px 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .victory {
+            color: #319b45;
+            background: #e8f5e9;
+            border: 1px solid #c8e6c9;
+        }
+
+        .defeat {
+            color: #e74c3c;
+            background: #fdecea;
+            border: 1px solid #f5c6c6;
+        }
+
+        .board-wrapper {
+            overflow-x: auto;
+            padding: 5px 0;
+        }
+
+        .board {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            width: fit-content;
+            margin: 0 auto;
+        }
+
+        .board-row {
+            display: flex;
+            gap: 3px;
+        }
+
+        .cell {
+            flex-shrink: 0;
+            width: 40px;
+            height: 40px;
+            border: 1px solid #999;
+            border-radius: 4px;
+            background: #bdbdbd;
+            color: #333;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .cell:hover:not(:disabled):not(.flagged) {
+            background: #d0d0d0;
+        }
+
+        .cell.revealed {
+            background: #eee;
+            border-color: #ddd;
+            cursor: default;
+        }
+
+        .cell.flagged {
+            background: #f5d47a;
+            border-color: #e0b84f;
+        }
+
+        .cell:disabled {
+            cursor: default;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px solid #ddd;
+        }
+
+        .game-info p {
+            margin: 0;
+            font-size: 15px;
+            color: #555;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                margin: 15px;
+            }
+
+            .game-container {
+                padding: 15px;
+            }
+
+            .difficulty-container {
+                grid-template-columns: 1fr;
+            }
+
+            .top-bar h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="top-bar">
+        <h1>Minesweeper</h1>
+
+        <a href="{% url 'minesweeper:profile' %}"
+           class="profile-button">
+            My Profile
+        </a>
+    </div>
+
+    <div class="game-container">
+
+        <div class="game-tabs">
+
+            <a href="{% url 'minesweeper:game' %}"
+               class="game-tab">
+                Main Game
+            </a>
+
+            <a href="{% url 'minesweeper:challenges' %}"
+               class="game-tab active">
+                Challenges
+            </a>
+
+        </div>
+
+        {% if challenge %}
+
+            <h2 class="challenge-title">
+                {{ challenge.get_difficulty_display }} Challenge
+            </h2>
+
+            <p class="challenge-info">
+                Complete the board before time runs out!
+                Reward: {{ challenge.xp_reward }} XP
+            </p>
+
+            <div class="timer" id="timer"
+                 data-remaining="{{ remaining_seconds }}">
+                Loading...
+            </div>
+
+            <div class="game-controls">
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <button
+                        type="submit"
+                        name="action"
+                        value="toggle_flag_mode"
+                        class="{% if challenge.flag_mode %}active{% endif %}">
+                        {% if challenge.flag_mode %}
+                            Disable Flag Mode
+                        {% else %}
+                            Enable Flag Mode
+                        {% endif %}
+                    </button>
+                </form>
+
+                <form method="POST"
+                      onsubmit="return confirm('Are you sure you want to quit this challenge?');">
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            name="action"
+                            value="quit_challenge"
+                            class="quit-button">
+                        Quit Challenge
+                    </button>
+                </form>
+
+            </div>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <input type="hidden"
+                       name="action"
+                       value="select_cell">
+
+                <div class="board-wrapper">
+                    <div class="board">
+
+                        {% for row in board %}
+                            <div class="board-row">
+
+                                {% for cell in row %}
+
+                                    <button
+                                        class="cell
+                                        {% if cell.revealed %}revealed{% endif %}
+                                        {% if cell.flagged %}flagged{% endif %}"
+                                        type="submit"
+                                        name="cell"
+                                        value="{{ cell.row }},{{ cell.col }}"
+                                        {% if cell.revealed or challenge.status != 'active' %}disabled{% endif %}
+                                    >
+
+                                        {% if cell.flagged %}
+                                            🚩
+                                        {% elif cell.revealed %}
+                                            {% if cell.value != 0 %}
+                                                {{ cell.value }}
+                                            {% endif %}
+                                        {% else %}
+                                            ?
+                                        {% endif %}
+
+                                    </button>
+
+                                {% endfor %}
+
+                            </div>
+                        {% endfor %}
+
+                    </div>
+                </div>
+
+            </form>
+
+            <div class="game-info">
+                <p>🚩 Flags placed: {{ flag_count }}</p>
+                <p>💣 Total mines: {{ mine_count }}</p>
+                <p>Remaining flags: {{ mine_count|add:"-"|add:flag_count }}</p>
+            </div>
+
+        {% else %}
+
+            {% if latest_challenge %}
+
+                {% if latest_challenge.status == 'completed' %}
+                    <div class="game-message victory">
+                        Challenge completed! You earned
+                        {{ latest_challenge.xp_reward }} XP.
+                    </div>
+
+                {% elif latest_challenge.status == 'failed' %}
+                    <div class="game-message defeat">
+                        Challenge failed! Better luck next time.
+                        No XP was awarded.
+                    </div>
+
+                {% elif latest_challenge.status == 'quit' %}
+                    <div class="game-message defeat">
+                        You quit your previous challenge.
+                        No XP was awarded.
+                    </div>
+                {% endif %}
+
+            {% endif %}
+
+            <h2 class="challenge-title">
+                Choose a Challenge
+            </h2>
+
+            <p>
+                Complete a Minesweeper board before the countdown
+                reaches zero to earn XP.
+            </p>
+
+            {% if error %}
+                <div class="game-message defeat">
+                    {{ error }}
+                </div>
+            {% endif %}
+
+            <div class="difficulty-container">
+
+                <div class="difficulty-card challenge-easy">
+                    <h3>Easy</h3>
+
+                    <p>
+                        8 × 8 Board<br>
+                        10 Mines<br>
+                        5 Minutes<br>
+                        50 XP
+                    </p>
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <input type="hidden"
+                               name="difficulty"
+                               value="easy">
+
+                        <button type="submit"
+                                name="action"
+                                value="start_challenge">
+                            Start Challenge
+                        </button>
+                    </form>
+                </div>
+
+                <div class="difficulty-card challenge-medium">
+                    <h3>Medium</h3>
+
+                    <p>
+                        12 × 12 Board<br>
+                        25 Mines<br>
+                        7 Minutes<br>
+                        100 XP
+                    </p>
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <input type="hidden"
+                               name="difficulty"
+                               value="medium">
+
+                        <button type="submit"
+                                name="action"
+                                value="start_challenge">
+                            Start Challenge
+                        </button>
+                    </form>
+                </div>
+
+                <div class="difficulty-card challenge-hard">
+                    <h3>Hard</h3>
+
+                    <p>
+                        16 × 16 Board<br>
+                        40 Mines<br>
+                        10 Minutes<br>
+                        200 XP
+                    </p>
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <input type="hidden"
+                               name="difficulty"
+                               value="hard">
+
+                        <button type="submit"
+                                name="action"
+                                value="start_challenge">
+                            Start Challenge
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    {% if challenge %}
+    <script>
+        const timer = document.getElementById('timer');
+
+        let remaining = Number(timer.dataset.remaining);
+
+        function updateTimer() {
+            const minutes = Math.floor(remaining / 60);
+            const seconds = remaining % 60;
+
+            timer.textContent =
+                String(minutes).padStart(2, '0') + ':' +
+                String(seconds).padStart(2, '0');
+
+            if (remaining <= 60) {
+                timer.classList.add('warning');
+            }
+
+            if (remaining <= 0) {
+                timer.textContent = '00:00';
+
+                setTimeout(() => {
+                    window.location.reload();
+                }, 500);
+
+                return;
+            }
+
+            remaining--;
+        }
+
+        updateTimer();
+        setInterval(updateTimer, 1000);
+    </script>
+    {% endif %}
+
+</body>
+</html>

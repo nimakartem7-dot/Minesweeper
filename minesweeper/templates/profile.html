@@ -1,0 +1,266 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Profile</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 38px;
+        }
+
+        .top-bar h1 {
+            margin: 0;
+        }
+
+        .back-button {
+            padding: 10px 20px;
+            background: #4caf50;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 5px;
+        }
+
+        .profile-container {
+            max-width: 900px;
+            width: 100%;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 25px auto 0;
+        }
+
+        .stat {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #ddd;
+            font-size: 17px;
+        }
+
+        .stat:last-child {
+            border-bottom: none;
+        }
+
+        .stat-value {
+            font-weight: bold;
+        }
+
+        .win-loss-bar {
+            display: flex;
+            width: 100%;
+            height: 18px;
+            background: #ddd;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+
+        .win-bar {
+            background: #4caf50;
+            height: 100%;
+        }
+
+        .loss-bar {
+            background: #e74c3c;
+            height: 100%;
+        }
+
+        .win-loss-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .win-label {
+            color: #319b45;
+        }
+
+        .loss-label {
+            color: #e74c3c;
+        }
+
+        .section-title {
+            margin-top: 25px;
+            margin-bottom: 5px;
+        }
+
+        .level-container {
+            padding: 20px;
+            background: #f8f8f8;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .level-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .level-header h2 {
+            margin: 0;
+        }
+
+        .level-number {
+            font-size: 22px;
+            font-weight: bold;
+            color: #4caf50;
+        }
+
+        .xp-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            font-weight: bold;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .xp-bar {
+            width: 100%;
+            height: 18px;
+            background: #ddd;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .xp-progress {
+            height: 100%;
+            background: #4caf50;
+            border-radius: 10px;
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="top-bar">
+        <h1>My Profile</h1>
+
+        <a href="{% url 'minesweeper:game' %}" class="back-button">
+            Back to Game
+        </a>
+    </div>
+
+    <div class="profile-container">
+
+        <h2>Player Statistics</h2>
+
+        <div class="level-container">
+
+            <div class="level-header">
+                <h2>Player Level</h2>
+
+                <span class="level-number">
+                    Level {{ profile.level }}
+                </span>
+            </div>
+
+            <div class="xp-info">
+                <span>XP Progress</span>
+
+                <span>
+                    {{ profile.xp }} / {{ xp_required }} XP
+                </span>
+            </div>
+
+            <div class="xp-bar">
+                <div class="xp-progress"
+                     style="width: {{ xp_percentage }}%;">
+                </div>
+            </div>
+
+        </div>
+
+        <h3 class="section-title">🎮 Games</h3>
+
+        <div class="stat">
+            <span>🎯 Total Games</span>
+            <span class="stat-value">{{ profile.total_games }}</span>
+        </div>
+
+        <div class="stat">
+            <span>🏆 Games Won</span>
+            <span class="stat-value">{{ profile.games_won }}</span>
+        </div>
+
+        <div class="stat">
+            <span>💀 Games Lost</span>
+            <span class="stat-value">{{ profile.games_lost }}</span>
+        </div>
+
+        <div class="win-loss-bar">
+            <div class="win-bar"
+                 style="width: {{ win_percentage }}%;">
+            </div>
+
+            <div class="loss-bar"
+                 style="width: {{ loss_percentage }}%;">
+            </div>
+        </div>
+
+        <div class="win-loss-labels">
+            <span class="win-label">
+                🟢 {{ win_percentage }}% Wins
+            </span>
+
+            <span class="loss-label">
+                🔴 {{ loss_percentage }}% Losses
+            </span>
+        </div>
+
+        <h3 class="section-title">🔥 Streaks</h3>
+
+        <div class="stat">
+            <span>🔥 Current Winstreak</span>
+            <span class="stat-value">
+                {{ profile.current_winstreak }}
+            </span>
+        </div>
+
+        <div class="stat">
+            <span>🏅 Highest Winstreak</span>
+            <span class="stat-value">
+                {{ profile.highest_winstreak }}
+            </span>
+        </div>
+
+        <h3 class="section-title">📊 Activity</h3>
+
+        <div class="stat">
+            <span>🔍 Cells Revealed</span>
+            <span class="stat-value">
+                {{ profile.cells_revealed }}
+            </span>
+        </div>
+
+        <div class="stat">
+            <span>🚩 Cells Flagged</span>
+            <span class="stat-value">
+                {{ profile.cells_flagged }}
+            </span>
+        </div>
+
+    </div>
+
+</body>
+</html>

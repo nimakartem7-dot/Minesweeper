@@ -1,0 +1,403 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Minesweeper</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .game-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .game-tab {
+            padding: 12px 20px;
+            text-decoration: none;
+            color: #777;
+            font-weight: bold;
+            border-bottom: 3px solid transparent;
+            transition: 0.2s;
+        }
+
+        .game-tab:hover {
+            color: #333;
+        }
+
+        .game-tab.active {
+            color: #4caf50;
+            border-bottom-color: #4caf50;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-bar h1 {
+            margin: 0;
+        }
+
+        .profile-button {
+            padding: 10px 20px;
+            background: #4caf50;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 5px;
+            transition: background 0.2s;
+        }
+
+        .profile-button:hover {
+            background: #388e3c;
+        }
+
+        .game-container {
+            max-width: 900px;
+            margin: 25px auto;
+            padding: 25px;
+            background: white;
+            border-radius: 10px;
+        }
+
+        .settings {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: end;
+            gap: 15px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .settings label {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .settings input {
+            width: 90px;
+            padding: 9px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .settings input:focus {
+            border-color: #4caf50;
+        }
+
+        button {
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .settings button,
+        .restart-button,
+        .flag-button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        .settings button,
+        .restart-button {
+            background: #4caf50;
+        }
+
+        .settings button:hover,
+        .restart-button:hover {
+            background: #388e3c;
+        }
+
+        .game-controls {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .flag-button {
+            background: #777;
+        }
+
+        .flag-button:hover {
+            background: #666;
+        }
+
+        .flag-button.active {
+            background: #e0a52b;
+        }
+
+        .flag-button.active:hover {
+            background: #c8911e;
+        }
+
+        button:disabled {
+            cursor: default;
+        }
+
+        .game-message {
+            padding: 12px 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .victory {
+            color: #319b45;
+            background: #e8f5e9;
+            border: 1px solid #c8e6c9;
+        }
+
+        .defeat {
+            color: #e74c3c;
+            background: #fdecea;
+            border: 1px solid #f5c6c6;
+        }
+
+        .board-wrapper {
+            overflow-x: auto;
+            padding: 5px 0;
+        }
+
+        .board {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            width: fit-content;
+            margin: 0 auto;
+        }
+
+        .board-row {
+            display: flex;
+            gap: 3px;
+        }
+
+        .cell {
+            flex-shrink: 0;
+            width: 40px;
+            height: 40px;
+            border: 1px solid #999;
+            border-radius: 4px;
+            background: #bdbdbd;
+            color: #333;
+            font-size: 18px;
+            font-weight: bold;
+            transition: background 0.12s, border-color 0.12s;
+        }
+
+        .cell:hover:not(:disabled):not(.flagged) {
+            background: #d0d0d0;
+            border-color: #777;
+        }
+
+        .cell.revealed {
+            background: #eee;
+            border-color: #ddd;
+            cursor: default;
+        }
+
+        .cell.flagged {
+            background: #f5d47a;
+            border-color: #e0b84f;
+        }
+
+        .cell:disabled:not(.revealed):not(.flagged) {
+            opacity: 1;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px solid #ddd;
+        }
+
+        .game-info p {
+            margin: 0;
+            font-size: 15px;
+            color: #555;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                margin: 15px;
+            }
+
+            .game-container {
+                padding: 15px;
+            }
+
+            .top-bar {
+                gap: 15px;
+            }
+
+            .top-bar h1 {
+                font-size: 24px;
+            }
+
+            .settings {
+                align-items: stretch;
+            }
+
+            .game-info {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="top-bar">
+        <h1>Minesweeper</h1>
+
+        <a href="{% url 'minesweeper:profile' %}" class="profile-button">
+            My Profile
+        </a>
+    </div>
+
+    <div class="game-container">
+        <div class="game-tabs">
+            <a href="{% url 'minesweeper:game' %}"
+               class="game-tab active">
+                Main Game
+            </a>
+
+            <a href="{% url 'minesweeper:challenges' %}"
+               class="game-tab">
+                Challenges
+            </a>
+        </div>
+
+        <form method="POST" class="settings">
+            {% csrf_token %}
+
+            <label>
+                Rows:
+                <input type="number" name="rows"
+                       min="5" max="20" value="{{ rows }}">
+            </label>
+
+            <label>
+                Columns:
+                <input type="number" name="cols"
+                       min="5" max="20" value="{{ cols }}">
+            </label>
+
+            <label>
+                Mines:
+                <input type="number" name="mine_count"
+                       min="1" max="399" value="{{ mine_count }}">
+            </label>
+
+            <button type="submit" name="action" value="new_game">
+                Create Game
+            </button>
+        </form>
+
+        {% if game_over %}
+            <div class="game-message defeat">
+                Game Over! You hit a mine.
+            </div>
+        {% endif %}
+
+        {% if game_won %}
+            <div class="game-message victory">
+                Congratulations! You found all the mines!
+            </div>
+        {% endif %}
+
+        <form method="POST" class="game-controls">
+            {% csrf_token %}
+
+            <button class="restart-button"
+                    type="submit"
+                    name="action"
+                    value="restart">
+                Restart Game
+            </button>
+
+            <button
+                class="flag-button {% if flag_mode %}active{% endif %}"
+                type="submit"
+                name="action"
+                value="toggle_flag_mode"
+                {% if game_over or game_won %}disabled{% endif %}
+            >
+                {% if flag_mode %}
+                    Disable Flag Mode
+                {% else %}
+                    Enable Flag Mode
+                {% endif %}
+            </button>
+        </form>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="board-wrapper">
+                <div class="board">
+                    {% for row in board %}
+                        <div class="board-row">
+                            {% for cell in row %}
+                                <button
+                                    class="cell
+                                    {% if cell.revealed %}revealed{% endif %}
+                                    {% if cell.flagged %}flagged{% endif %}"
+                                    type="submit"
+                                    name="cell"
+                                    value="{{ cell.row }},{{ cell.col }}"
+                                    {% if cell.revealed or game_over or game_won %}disabled{% endif %}
+                                >
+                                    {% if cell.flagged %}
+                                        🚩
+                                    {% elif cell.revealed %}
+                                        {% if cell.value != 0 %}
+                                            {{ cell.value }}
+                                        {% endif %}
+                                    {% else %}
+                                        ?
+                                    {% endif %}
+                                </button>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </form>
+
+        <div class="game-info">
+            <p>🚩 Flags placed: {{ flag_count }}</p>
+            <p>💣 Total mines: {{ mine_count }}</p>
+            <p>Remaining flags: {{ mine_count|add:"-"|add:flag_count }}</p>
+        </div>
+
+    </div>
+
+</body>
+</html>
